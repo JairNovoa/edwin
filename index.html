@@ -163,7 +163,7 @@
 <div class="stars-bg"></div>
 
 <!-- Las mañanitas: guarda el audio como mananitas.mp3 dentro de la carpeta audio -->
-<audio id="music" src="audio/mananitas.mp3" loop preload="auto"></audio>
+<audio id="music" src="audio/mananitas.mp3" preload="auto"></audio>
 
 <div id="start">
   <h1>¡Feliz nueva órbita al Sol ✨!</h1>
@@ -307,6 +307,8 @@
     slides[current].classList.add('active');
     if(current < total - 1){
       timer = setTimeout(nextSlide, INTERVAL);
+    } else {
+      fadeOutMusic(6000); // última pantalla: la música se apaga suavemente
     }
   }
 
@@ -318,8 +320,28 @@
     timer = setTimeout(nextSlide, INTERVAL);
   }
 
+  // Baja el volumen poco a poco y detiene la música (termina junto con la presentación)
+  let fadeTimer = null;
+  function fadeOutMusic(ms){
+    if(fadeTimer) clearInterval(fadeTimer);
+    const steps = 25;
+    const startVol = music.volume;
+    let i = 0;
+    fadeTimer = setInterval(function(){
+      i++;
+      music.volume = Math.max(0, startVol * (1 - i/steps));
+      if(i >= steps){
+        clearInterval(fadeTimer);
+        fadeTimer = null;
+        music.pause();
+      }
+    }, ms/steps);
+  }
+
   function playMusic(){
     try{
+      if(fadeTimer){ clearInterval(fadeTimer); fadeTimer = null; }
+      music.volume = 1;
       music.currentTime = 0;
       const pr = music.play();
       if(pr && pr.catch) pr.catch(()=>{});
